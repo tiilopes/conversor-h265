@@ -26,7 +26,7 @@ Arquivo `.bat` para Windows: arraste um ou mais vídeos sobre ele e a conversão
 ![Conversão em andamento](https://github.com/tiilopes/conversor-h265/blob/main/progresso.png?raw=true)
 
 ### Resultado
-![Relatório final](prints/resultado.png)
+![Relatório final](https://github.com/tiilopes/conversor-h265/blob/main/resultado.png?raw=true)
 
 ## Ajustes
 - `set "CQ=26"`: menor dá mais qualidade, maior dá arquivo menor.
