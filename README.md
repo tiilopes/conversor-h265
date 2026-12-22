@@ -23,7 +23,7 @@ Arquivo `.bat` para Windows: arraste um ou mais vídeos sobre ele e a conversão
 *Imagens ilustrativas, com valores de exemplo.*
 
 ### Convertendo
-![Conversão em andamento](prints/progresso.png)
+![Conversão em andamento](https://github.com/tiilopes/conversor-h265/blob/main/progresso.png?raw=true)
 
 ### Resultado
 ![Relatório final](prints/resultado.png)
