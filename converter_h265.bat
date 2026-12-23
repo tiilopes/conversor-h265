@@ -10,6 +10,7 @@ if errorlevel 1 goto sem_ffmpeg
 if "%~1"=="" goto sem_arquivo
 
 set "SELF=%~f0"
+set "LISTA=%TEMP%\h265_%RANDOM%%RANDOM%.txt"
 
 :loop
 if "%~1"=="" goto fim
@@ -36,24 +37,7 @@ if exist "%OUT%" goto ja_existe
 powershell -NoProfile -Command "$t=Get-Content -LiteralPath $env:SELF -Raw; iex ($t -split '#PSCODE#\r?\n')[-1]"
 if errorlevel 1 goto erro
 
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $a=(Get-Item -LiteralPath $env:IN).Length; $b=(Get-Item -LiteralPath $env:OUT).Length; Write-Host ''; Write-Host ('Original:   {0:N2} MB' -f ($a/1MB)); Write-Host ('Convertido: {0:N2} MB' -f ($b/1MB)); if($b -lt $a){ Write-Host ('GANHO:      {0:N2} MB ({1:N1}%% menor)' -f (($a-$b)/1MB), (100*($a-$b)/$a)) -ForegroundColor Green } else { Remove-Item -LiteralPath $env:OUT; Write-Host 'Sem ganho: o novo ficou maior ou igual e foi apagado. O original ja esta bem comprimido.' -ForegroundColor Yellow; exit 1 }"
-if errorlevel 1 goto proximo
-
-echo.
-echo Confira o video convertido antes de responder.
-choice /C SN /M "Deseja deletar o original"
-if errorlevel 2 goto mantido
-powershell -NoProfile -Command "$ErrorActionPreference='Stop'; Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($env:IN,'OnlyErrorDialogs','SendToRecycleBin')"
-if errorlevel 1 goto falha_apagar
-echo Original enviado para a Lixeira.
-goto proximo
-
-:mantido
-echo Original mantido.
-goto proximo
-
-:falha_apagar
-echo Nao foi possivel apagar o original.
+powershell -NoProfile -Command "$ErrorActionPreference='Stop'; $a=(Get-Item -LiteralPath $env:IN).Length; $b=(Get-Item -LiteralPath $env:OUT).Length; Write-Host ''; Write-Host ('Original:   {0:N2} MB' -f ($a/1MB)); Write-Host ('Convertido: {0:N2} MB' -f ($b/1MB)); if($b -lt $a){ Write-Host ('GANHO:      {0:N2} MB ({1:N1}%% menor)' -f (($a-$b)/1MB), (100*($a-$b)/$a)) -ForegroundColor Green; Add-Content -LiteralPath $env:LISTA -Value $env:IN -Encoding UTF8 } else { Remove-Item -LiteralPath $env:OUT; Write-Host 'Sem ganho: o novo ficou maior ou igual e foi apagado. O original ja esta bem comprimido.' -ForegroundColor Yellow; exit 1 }"
 goto proximo
 
 :ja_existe
@@ -77,6 +61,28 @@ goto fim
 echo Arraste um ou mais videos para cima deste arquivo .bat
 
 :fim
+if not exist "%LISTA%" goto encerrar
+echo.
+echo ============================================================
+echo Videos convertidos com ganho:
+powershell -NoProfile -Command "Get-Content -LiteralPath $env:LISTA -Encoding UTF8"
+echo.
+echo Confira os videos convertidos antes de responder.
+echo S = apagar todos os originais   N = manter todos   U = um por um
+choice /C SNU /M "O que fazer com os originais"
+if errorlevel 3 goto um_a_um
+if errorlevel 2 goto encerrar
+set "MODO=S"
+goto apagar
+
+:um_a_um
+set "MODO=U"
+
+:apagar
+powershell -NoProfile -Command "Add-Type -AssemblyName Microsoft.VisualBasic; foreach($p in @(Get-Content -LiteralPath $env:LISTA -Encoding UTF8)){ if($env:MODO -eq 'U' -and (Read-Host ('Apagar ' + $p + ' [S/N]')) -ne 'S'){ continue }; try { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($p,'OnlyErrorDialogs','SendToRecycleBin'); Write-Host ('Na Lixeira: ' + $p) } catch { Write-Host ('Nao foi possivel apagar: ' + $p) } }"
+
+:encerrar
+if exist "%LISTA%" del "%LISTA%"
 echo.
 pause
 exit /b
